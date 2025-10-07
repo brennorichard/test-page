@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulário de Contato</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input {
+            padding: 8px;
+            width: 300px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #status {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Formulário de Contato</h2>
+    <form id="contactForm">
+        <label for="name">Nome:</label><br>
+        <input type="text" id="name" name="name" required><br>
+
+        <label for="phone">Telefone:</label><br>
+        <input type="text" id="phone" name="phone" required><br>
+
+        <button type="submit">Enviar</button>
+    </form>
+
+    <p id="status"></p>
+
+    <script>
+        const form = document.getElementById('contactForm');
+        const status = document.getElementById('status');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/submit', { // Rota local do backend
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                status.textContent = result.message;
+                status.style.color = response.ok ? "green" : "red";
+                form.reset();
+            } catch (err) {
+                status.textContent = "Erro ao conectar com o servidor.";
+                status.style.color = "red";
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>
